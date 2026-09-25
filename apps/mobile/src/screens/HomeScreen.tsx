@@ -30,7 +30,9 @@ function HomeScreen(): React.JSX.Element {
   };
 
   useEffect(() => {
-    loadShops();
+    fetchShops()
+      .then(setShops)
+      .catch((e) => console.error('fetchShops error:', e));
   }, []);
 
   const handleCreate = async() => {
