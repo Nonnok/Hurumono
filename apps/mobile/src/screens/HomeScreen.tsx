@@ -7,18 +7,22 @@ import {
   FlatList,
   StyleSheet
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   createShop,
   fetchShops,
   type Shop,
 } from '@hurumono/api';
 import { useAuth } from '@contexts/AuthContext';
+import { RootStackParamList } from '@navigation/types';
 
 function HomeScreen(): React.JSX.Element {
   const { user } = useAuth();
   const [ shops, setShops ] = useState<Shop[]>([]);
   const [ name, setName ] = useState('');
   const [ loading, setLoading ] = useState(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const loadShops = async() => {
     try {
@@ -72,6 +76,13 @@ function HomeScreen(): React.JSX.Element {
           title={loading ? '登録中…' : '登録'}
           onPress={handleCreate}
           disabled={loading}
+        />
+      </View>
+
+      <View>
+        <Button
+          title='作品一覧へ'
+          onPress={() => navigation.navigate('Works')}
         />
       </View>
 

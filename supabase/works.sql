@@ -16,6 +16,8 @@ create table public.works (
 
 alter table public.works enable row level security;
 
+GRANT SELECT, INSERT, DELETE, UPDATE ON public.works TO authenticated;
+
 -- ポリシー
 -- USING:すでにある行のうち、どれを読めるか・触れるか
 -- WITH CHECK:新しく書き込む行が条件を満たしているか
