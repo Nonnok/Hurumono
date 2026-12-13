@@ -1,5 +1,6 @@
 export { supabase } from './client';
 export {
+  createSessionFromUrl,
   signInWithEmail,
   signInWithTestAccount
 } from './auth';
