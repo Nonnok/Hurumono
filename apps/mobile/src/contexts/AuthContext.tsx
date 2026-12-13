@@ -6,8 +6,9 @@ import {
   type ReactNode,
 } from 'react';
 
+import * as Linking from 'expo-linking';
 import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '@hurumono/api';
+import { createSessionFromUrl, supabase } from '@hurumono/api';
 
 type AuthContextType = {
   session: Session | null;
@@ -27,6 +28,17 @@ export function AuthProvider({
 }: AuthProviderProps) {
   const [ session, setSession ] = useState<Session | null>(null);
   const [ loading, setLoading ] = useState(true);
+  const url = Linking.useLinkingURL();
+
+  // マジックリンクからアプリが開かれたら、URLのトークンでログインする
+  // セッションが確立すると onAuthStateChange 経由で session が更新される
+  useEffect(() => {
+    if ( !url ) return;
+
+    createSessionFromUrl(url).catch((e) => {
+      console.error('createSessionFromUrl error:', e);
+    });
+  }, [url]);
 
   useEffect(() => {
     // アプリ起動時のログイン状態を取得

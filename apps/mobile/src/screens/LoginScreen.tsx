@@ -41,7 +41,7 @@ export default function Index() {
       { sent
         ? (
           <Text>
-            メールを送信しました。届いたリングをタップしてください。
+            メールを送信しました。届いたリンクをタップしてください。
           </Text>
         )
         : (
