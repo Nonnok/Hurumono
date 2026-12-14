@@ -25,20 +25,14 @@ function WorksScreen(): React.JSX.Element {
   const [ keyword, setKeyword ] = useState('');
   const [ loading, setLoading ] = useState(false);
 
-  const loadWorks = async () => {
-    try {
-      const data = await fetchWorks();
-      setWorks(data);
-    } catch (e) {
-      console.error('fetchWorks error:', e);
-    }
-  };
-
-  useEffect(() => {
+  const loadWorks = () =>
     fetchWorks()
       .then(setWorks)
       .catch((e) => console.error('fetchWorks error:', e));
-  }, []);
+
+  useEffect(() => {
+    loadWorks();
+  }, [works]);
 
   const handleCreate = async () => {
     const trimmedTitle = title.trim();
@@ -51,10 +45,10 @@ function WorksScreen(): React.JSX.Element {
 
     try {
       setLoading(true);
-      await createWork({ title: trimmedTitle });
+      const data = await createWork({ title: trimmedTitle });
 
       setTitle('');
-      await loadWorks();
+      setWorks((prev) => [data, ...prev]);
     } catch (e) {
       console.error('createWork error:', e);
     } finally {
@@ -67,9 +61,8 @@ function WorksScreen(): React.JSX.Element {
 
     try {
       setLoading(true);
-      const data= await deleteWork(id);
-      console.log('deleted work:', data);
-      await loadWorks();
+      const data = await deleteWork(id);
+      if (data.length > 0) setWorks((prev) => prev.filter((work) => work.id !== id));
     } catch (e) {
       console.error('deleteWork error:', e);
     } finally {
