@@ -20,6 +20,15 @@
       ],
       "@screens/*": [
         "./src/screens/*"
+      ],
+      "@theme/*": [
+        "./src/theme/*"
+      ],
+      "@navigation/*": [
+        "./src/navigation/*"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
       ]
     }
   },

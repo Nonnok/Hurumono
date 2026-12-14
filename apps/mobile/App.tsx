@@ -5,19 +5,15 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 // Screen
 import HomeScreen from '@screens/HomeScreen';
+import WorksScreen from '@screens/WorksScreen';
 import LoginScreen from '@screens/LoginScreen';
+import { RootStackParamList } from '@navigation/types';
 
 // Context
 import {
   AuthProvider,
   useAuth
 } from '@contexts/AuthContext';
-
-
-type RootStackParamList = {
-  Home: undefined;
-  Login: undefined;
-}
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -30,10 +26,16 @@ function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator>
         { session ? (
+          <>
             <Stack.Screen
               name='Home'
               component={HomeScreen}
             />
+            <Stack.Screen
+              name='Works'
+              component={WorksScreen}
+            />
+          </>
           ) : (
             <Stack.Screen
               name='Login'
