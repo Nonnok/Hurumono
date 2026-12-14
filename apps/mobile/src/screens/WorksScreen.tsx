@@ -20,6 +20,7 @@ function WorksScreen(): React.JSX.Element {
   const { user } = useAuth();
   const [ works, setWorks ] = useState<Work[]>([]);
   const [ title, setTitle ] = useState('');
+  const [ keyword, setKeyword ] = useState('');
   const [ loading, setLoading ] = useState(false);
 
   const loadWorks = async () => {
@@ -38,7 +39,8 @@ function WorksScreen(): React.JSX.Element {
   }, []);
 
   const handleCreate = async () => {
-    if (!title.trim()) return;
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) return;
 
     if (!user) {
       console.error('ログインしていません');
@@ -47,7 +49,7 @@ function WorksScreen(): React.JSX.Element {
 
     try {
       setLoading(true);
-      await createWork({ title });
+      await createWork({ title: trimmedTitle });
 
       setTitle('');
       await loadWorks();
@@ -57,6 +59,13 @@ function WorksScreen(): React.JSX.Element {
       setLoading(false);
     }
   };
+
+  const formattedKeywords = keyword.toLowerCase().trim();
+
+  const filteredWorks = works.filter((work) => {
+    const workTitle = work.title.toLowerCase().trim();
+    return workTitle.includes(formattedKeywords);
+  });
 
   return (
     <View style={styles.container}>
@@ -76,15 +85,29 @@ function WorksScreen(): React.JSX.Element {
         />
       </View>
 
+      <Text>作品名で絞り込み</Text>
+      <View style={styles.form}>
+        <TextInput
+          placeholder="作品名"
+          value={keyword}
+          onChangeText={setKeyword}
+          style={styles.input}
+        />
+      </View>
+
       <FlatList
-        data={works}
+        data={filteredWorks}
         keyExtractor={(item: Work) => item.id}
         renderItem={({ item }: { item: Work }) => (
           <View style={typography.listItem}>
             <Text style={typography.listItemTitle}>{item.title}</Text>
           </View>
         )}
-        ListEmptyComponent={<Text>まだ作品が登録されていません</Text>}
+        ListEmptyComponent={
+          works.length > 0
+            ? <Text>「{keyword}」は登録されていません</Text>
+            : <Text>まだ作品が登録されていません</Text>
+        }
       />
     </View>
   );
