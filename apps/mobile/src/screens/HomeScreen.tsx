@@ -24,6 +24,7 @@ function HomeScreen(): React.JSX.Element {
   const { user } = useAuth();
   const [ shops, setShops ] = useState<Shop[]>([]);
   const [ name, setName ] = useState('');
+  const [ keyword, setKeyword ] = useState('');
   const [ loading, setLoading ] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -78,8 +79,14 @@ function HomeScreen(): React.JSX.Element {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
+  const formattedKeywords = keyword.toLocaleLowerCase().trim();
+
+  const filteredShops = shops.filter((shop) => {
+    const shopName = shop.name.toLowerCase().trim();
+    return shopName.includes(formattedKeywords);
+  });
 
   return (
     <View style={styles.container}>
@@ -99,6 +106,16 @@ function HomeScreen(): React.JSX.Element {
         />
       </View>
 
+      <Text>作品名で絞り込み</Text>
+        <View style={styles.form}>
+        <TextInput
+          placeholder="作品名"
+          value={keyword}
+          onChangeText={setKeyword}
+          style={styles.input}
+        />
+      </View>
+
       <View>
         <Button
           title='作品一覧へ'
@@ -107,7 +124,7 @@ function HomeScreen(): React.JSX.Element {
       </View>
 
       <FlatList
-        data={shops}
+        data={filteredShops}
         keyExtractor={(item: Shop) => item.id}
         renderItem={({ item }: { item: Shop }) => (
           <View style={typography.listItem}>
