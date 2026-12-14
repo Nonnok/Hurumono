@@ -45,3 +45,14 @@ export async function fetchWorks() {
   if ( error ) throw error;
   return data as Work[];
 }
+
+export async function deleteWork(id: string) {
+  const { data, error } = await supabase
+    .from('works')
+    .delete()
+    .eq('id', id)
+    .select();
+
+  if ( error ) throw error;
+  return data as Work[];
+}

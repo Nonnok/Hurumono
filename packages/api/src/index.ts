@@ -12,5 +12,6 @@ export type { Shop } from './shops';
 export {
   createWork,
   fetchWorks,
+  deleteWork,
 } from './works';
 export type { Work, NewWork } from './works';
