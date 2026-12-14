@@ -7,9 +7,6 @@ import {
   FlatList,
   StyleSheet
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { RootStackParamList } from '@navigation/types';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   createShop,
   deleteShop,
@@ -26,7 +23,6 @@ function HomeScreen(): React.JSX.Element {
   const [ name, setName ] = useState('');
   const [ keyword, setKeyword ] = useState('');
   const [ loading, setLoading ] = useState(false);
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const loadShops = () =>
     fetchShops()
@@ -106,13 +102,6 @@ function HomeScreen(): React.JSX.Element {
           value={keyword}
           onChangeText={setKeyword}
           style={styles.input}
-        />
-      </View>
-
-      <View>
-        <Button
-          title='作品一覧へ'
-          onPress={() => navigation.navigate('Works')}
         />
       </View>
 

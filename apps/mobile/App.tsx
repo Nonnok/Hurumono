@@ -2,12 +2,15 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 // Screen
 import HomeScreen from '@screens/HomeScreen';
 import WorksScreen from '@screens/WorksScreen';
 import LoginScreen from '@screens/LoginScreen';
-import { RootStackParamList } from '@navigation/types';
+import { RootStackParamList, RootBottomTabParamList } from '@navigation/types';
+
+import Icon from '@components/ui/Icon';
 
 // Context
 import {
@@ -16,6 +19,7 @@ import {
 } from '@contexts/AuthContext';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<RootBottomTabParamList>();
 
 function AppNavigator() {
   const { session, loading } = useAuth();
@@ -26,16 +30,11 @@ function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator>
         { session ? (
-          <>
             <Stack.Screen
-              name='Home'
-              component={HomeScreen}
+              name='Main'
+              component={MainTabs}
+              options={{ headerShown: false }}
             />
-            <Stack.Screen
-              name='Works'
-              component={WorksScreen}
-            />
-          </>
           ) : (
             <Stack.Screen
               name='Login'
@@ -44,6 +43,29 @@ function AppNavigator() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+function MainTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen
+        name='Home'
+        component={HomeScreen}
+        options={{
+          title: '店舗',
+          tabBarIcon: ({ color, size }) => <Icon name='shop' size={size} color={color} />,
+        }}
+        />
+      <Tab.Screen
+        name='Works'
+        component={WorksScreen}
+        options={{
+          title: '作品',
+          tabBarIcon: ({ color, size }) => <Icon name='collections' size={size} color={color} />,
+        }}
+      />
+    </Tab.Navigator>
   );
 }
 

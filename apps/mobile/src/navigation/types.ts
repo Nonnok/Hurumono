@@ -1,5 +1,9 @@
 export type RootStackParamList = {
-  Home: undefined;
-  Works: undefined;
+  Main: undefined;
   Login: undefined;
 };
+
+export type RootBottomTabParamList = {
+  Home: undefined;
+  Works: undefined;
+}
