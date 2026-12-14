@@ -21,6 +21,7 @@ export const confirm = ({
     {
       text: cancelLabel,
       onPress: onCancel,
+      style: 'cancel',
     },
     {
       text: okLabel,
