@@ -7,6 +7,7 @@ export {
 export {
   createShop,
   fetchShops,
+  deleteShop,
 } from './shops';
 export type { Shop } from './shops';
 export {
