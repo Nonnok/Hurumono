@@ -8,14 +8,17 @@ import {
   StyleSheet
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '@navigation/types';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   createShop,
+  deleteShop,
   fetchShops,
   type Shop,
 } from '@hurumono/api';
 import { useAuth } from '@contexts/AuthContext';
-import { RootStackParamList } from '@navigation/types';
+import { typography } from '@theme/typography';
+import { confirm } from '@utils/confirm';
 
 function HomeScreen(): React.JSX.Element {
   const { user } = useAuth();
@@ -40,7 +43,8 @@ function HomeScreen(): React.JSX.Element {
   }, []);
 
   const handleCreate = async() => {
-    if (!name.trim()) return;
+    const trimmedName = name.trim();
+    if (!trimmedName ||  loading) return;
 
     if (!user) {
       console.error('ログインしていません');
@@ -49,7 +53,7 @@ function HomeScreen(): React.JSX.Element {
 
     try {
       setLoading(true);
-      await createShop(name);
+      await createShop(trimmedName);
 
       setName('');
       await loadShops();
@@ -59,6 +63,22 @@ function HomeScreen(): React.JSX.Element {
       setLoading(false);
     }
   };
+
+  const handleDelete = async (id: string) => {
+    if (loading) return;
+
+    try {
+      setLoading(true);
+
+      const data = await deleteShop(id);
+      console.log('deleted shop:', data);
+      await loadShops();
+    } catch (e) {
+      console.error('deleteShop error:', e);
+    } finally {
+      setLoading(false);
+    }
+  }
 
 
   return (
@@ -90,8 +110,17 @@ function HomeScreen(): React.JSX.Element {
         data={shops}
         keyExtractor={(item: Shop) => item.id}
         renderItem={({ item }: { item: Shop }) => (
-          <View style={styles.shopItem}>
-            <Text style={styles.shopName}>{item.name}</Text>
+          <View style={typography.listItem}>
+            <Text style={typography.listItemTitle}>{item.name}</Text>
+            <Button
+              title='削除'
+              onPress={() => confirm({
+                title: '確認',
+                message: `削除したら戻せません。\n「${item.name}」を削除しますか？`,
+                okLabel: '削除する',
+                onOk: () => handleDelete(item.id),
+              })}
+            />
           </View>
         )}
         ListEmptyComponent={<Text>まだ店舗が登録されていません</Text>}
@@ -123,14 +152,6 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     padding: 10,
     borderRadius: 8,
-  },
-  shopItem: {
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  shopName: {
-    fontSize: 16,
   },
 });
 
