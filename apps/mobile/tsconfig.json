@@ -26,6 +26,9 @@
       ],
       "@navigation/*": [
         "./src/navigation/*"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
       ]
     }
   },

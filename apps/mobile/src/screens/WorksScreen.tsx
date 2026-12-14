@@ -10,11 +10,13 @@ import {
 import {
   createWork,
   fetchWorks,
+  deleteWork,
   type Work,
 } from '@hurumono/api';
 import { useAuth } from '@contexts/AuthContext';
 import { colors } from '@theme/colors';
 import { typography } from '@theme/typography';
+import { confirm } from '@utils/confirm';
 
 function WorksScreen(): React.JSX.Element {
   const { user } = useAuth();
@@ -40,7 +42,7 @@ function WorksScreen(): React.JSX.Element {
 
   const handleCreate = async () => {
     const trimmedTitle = title.trim();
-    if (!trimmedTitle) return;
+    if (!trimmedTitle || loading) return;
 
     if (!user) {
       console.error('ログインしていません');
@@ -55,6 +57,21 @@ function WorksScreen(): React.JSX.Element {
       await loadWorks();
     } catch (e) {
       console.error('createWork error:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (loading) return;
+
+    try {
+      setLoading(true);
+      const data= await deleteWork(id);
+      console.log('deleted work:', data);
+      await loadWorks();
+    } catch (e) {
+      console.error('deleteWork error:', e);
     } finally {
       setLoading(false);
     }
@@ -101,6 +118,15 @@ function WorksScreen(): React.JSX.Element {
         renderItem={({ item }: { item: Work }) => (
           <View style={typography.listItem}>
             <Text style={typography.listItemTitle}>{item.title}</Text>
+            <Button
+              title='削除'
+              onPress={() => confirm({
+                title: '確認',
+                message: `削除したら戻せません。\n「${item.title}」を削除しますか？`,
+                okLabel: '削除する',
+                onOk: () => handleDelete(item.id)
+              })}
+            />
           </View>
         )}
         ListEmptyComponent={

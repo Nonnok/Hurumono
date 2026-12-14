@@ -7,6 +7,9 @@ type Typography = {
 
 export const typography: Typography = {
   listItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     padding: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
