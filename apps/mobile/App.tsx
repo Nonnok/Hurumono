@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 // Screen
-import HomeScreen from '@screens/HomeScreen';
+import ShopsScreen from '@screens/ShopsScreen';
 import WorksScreen from '@screens/WorksScreen';
 import LoginScreen from '@screens/LoginScreen';
 import { RootStackParamList, RootBottomTabParamList } from '@navigation/types';
@@ -50,8 +50,8 @@ function MainTabs() {
   return (
     <Tab.Navigator>
       <Tab.Screen
-        name='Home'
-        component={HomeScreen}
+        name='Shops'
+        component={ShopsScreen}
         options={{
           title: '店舗',
           tabBarIcon: ({ color, size }) => <Icon name='shop' size={size} color={color} />,
