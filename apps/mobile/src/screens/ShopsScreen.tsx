@@ -17,12 +17,13 @@ import { useAuth } from '@contexts/AuthContext';
 import { typography } from '@theme/typography';
 import { confirm } from '@utils/confirm';
 
-function HomeScreen(): React.JSX.Element {
+function ShopsScreen(): React.JSX.Element {
   const { user } = useAuth();
   const [ shops, setShops ] = useState<Shop[]>([]);
   const [ name, setName ] = useState('');
   const [ keyword, setKeyword ] = useState('');
   const [ loading, setLoading ] = useState(false);
+  const [ refreshing, setRefreshing ] = useState(false);
 
   const loadShops = () =>
     fetchShops()
@@ -31,7 +32,7 @@ function HomeScreen(): React.JSX.Element {
 
   useEffect(() => {
     loadShops();
-  }, [shops]);
+  }, []);
 
   const handleCreate = async() => {
     const trimmedName = name.trim();
@@ -77,6 +78,15 @@ function HomeScreen(): React.JSX.Element {
     return shopName.includes(formattedKeywords);
   });
 
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await loadShops();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Text>店舗一覧</Text>
@@ -107,6 +117,8 @@ function HomeScreen(): React.JSX.Element {
 
       <FlatList
         data={filteredShops}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
         keyExtractor={(item: Shop) => item.id}
         renderItem={({ item }: { item: Shop }) => (
           <View style={typography.listItem}>
@@ -154,4 +166,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HomeScreen;
+export default ShopsScreen;

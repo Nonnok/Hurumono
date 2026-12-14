@@ -24,6 +24,7 @@ function WorksScreen(): React.JSX.Element {
   const [ title, setTitle ] = useState('');
   const [ keyword, setKeyword ] = useState('');
   const [ loading, setLoading ] = useState(false);
+  const [ refreshing, setRefreshing ] = useState(false);
 
   const loadWorks = () =>
     fetchWorks()
@@ -32,7 +33,7 @@ function WorksScreen(): React.JSX.Element {
 
   useEffect(() => {
     loadWorks();
-  }, [works]);
+  }, []);
 
   const handleCreate = async () => {
     const trimmedTitle = title.trim();
@@ -49,8 +50,6 @@ function WorksScreen(): React.JSX.Element {
 
       setTitle('');
       setWorks((prev) => [data, ...prev]);
-    } catch (e) {
-      console.error('createWork error:', e);
     } finally {
       setLoading(false);
     }
@@ -76,6 +75,17 @@ function WorksScreen(): React.JSX.Element {
     const workTitle = work.title.toLowerCase().trim();
     return workTitle.includes(formattedKeywords);
   });
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await loadWorks();
+    } catch (e) {
+      console.error('refreshShop error:', e);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -107,6 +117,8 @@ function WorksScreen(): React.JSX.Element {
 
       <FlatList
         data={filteredWorks}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
         keyExtractor={(item: Work) => item.id}
         renderItem={({ item }: { item: Work }) => (
           <View style={typography.listItem}>
