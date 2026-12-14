@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -14,26 +14,24 @@ import {
   type Work,
 } from '@hurumono/api';
 import { useAuth } from '@contexts/AuthContext';
+import { useList } from '@hooks/use-list';
 import { colors } from '@theme/colors';
 import { typography } from '@theme/typography';
 import { confirm } from '@utils/confirm';
 
 function WorksScreen(): React.JSX.Element {
   const { user } = useAuth();
-  const [ works, setWorks ] = useState<Work[]>([]);
+  const {
+    items: works,
+    setItems: setWorks,
+    refresh,
+    refreshing,
+    remove,
+    setLoading,
+    loading,
+  } = useList(fetchWorks, deleteWork);
   const [ title, setTitle ] = useState('');
   const [ keyword, setKeyword ] = useState('');
-  const [ loading, setLoading ] = useState(false);
-  const [ refreshing, setRefreshing ] = useState(false);
-
-  const loadWorks = () =>
-    fetchWorks()
-      .then(setWorks)
-      .catch((e) => console.error('fetchWorks error:', e));
-
-  useEffect(() => {
-    loadWorks();
-  }, []);
 
   const handleCreate = async () => {
     const trimmedTitle = title.trim();
@@ -50,20 +48,8 @@ function WorksScreen(): React.JSX.Element {
 
       setTitle('');
       setWorks((prev) => [data, ...prev]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    if (loading) return;
-
-    try {
-      setLoading(true);
-      const data = await deleteWork(id);
-      if (data.length > 0) setWorks((prev) => prev.filter((work) => work.id !== id));
     } catch (e) {
-      console.error('deleteWork error:', e);
+      console.error('createWork error:', e);
     } finally {
       setLoading(false);
     }
@@ -75,17 +61,6 @@ function WorksScreen(): React.JSX.Element {
     const workTitle = work.title.toLowerCase().trim();
     return workTitle.includes(formattedKeywords);
   });
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try {
-      await loadWorks();
-    } catch (e) {
-      console.error('refreshShop error:', e);
-    } finally {
-      setRefreshing(false);
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -118,7 +93,7 @@ function WorksScreen(): React.JSX.Element {
       <FlatList
         data={filteredWorks}
         refreshing={refreshing}
-        onRefresh={handleRefresh}
+        onRefresh={refresh}
         keyExtractor={(item: Work) => item.id}
         renderItem={({ item }: { item: Work }) => (
           <View style={typography.listItem}>
@@ -129,7 +104,7 @@ function WorksScreen(): React.JSX.Element {
                 title: '確認',
                 message: `削除したら戻せません。\n「${item.title}」を削除しますか？`,
                 okLabel: '削除する',
-                onOk: () => handleDelete(item.id)
+                onOk: () => remove(item.id)
               })}
             />
           </View>

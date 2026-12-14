@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -14,29 +14,28 @@ import {
   type Shop,
 } from '@hurumono/api';
 import { useAuth } from '@contexts/AuthContext';
+import { useList } from '@hooks/use-list';
 import { typography } from '@theme/typography';
 import { confirm } from '@utils/confirm';
 
 function ShopsScreen(): React.JSX.Element {
   const { user } = useAuth();
-  const [ shops, setShops ] = useState<Shop[]>([]);
+  const {
+    items: shops,
+    setItems: setShops,
+    refresh,
+    refreshing,
+    remove,
+    setLoading,
+    loading,
+  } = useList(fetchShops, deleteShop);
   const [ name, setName ] = useState('');
   const [ keyword, setKeyword ] = useState('');
-  const [ loading, setLoading ] = useState(false);
-  const [ refreshing, setRefreshing ] = useState(false);
 
-  const loadShops = () =>
-    fetchShops()
-      .then(setShops)
-      .catch((e) => console.error('fetchShops error:', e));
-
-  useEffect(() => {
-    loadShops();
-  }, []);
 
   const handleCreate = async() => {
     const trimmedName = name.trim();
-    if (!trimmedName ||  loading) return;
+    if (!trimmedName ||  loading ) return;
 
     if (!user) {
       console.error('ログインしていません');
@@ -56,36 +55,12 @@ function ShopsScreen(): React.JSX.Element {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (loading) return;
-
-    try {
-      setLoading(true);
-
-      const data = await deleteShop(id);
-      if (data.length > 0) setShops((prev) => prev.filter((shop) => shop.id !== id));
-    } catch (e) {
-      console.error('deleteShop error:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const formattedKeywords = keyword.toLocaleLowerCase().trim();
 
   const filteredShops = shops.filter((shop) => {
     const shopName = shop.name.toLowerCase().trim();
     return shopName.includes(formattedKeywords);
   });
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try {
-      await loadShops();
-    } finally {
-      setRefreshing(false);
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -118,7 +93,7 @@ function ShopsScreen(): React.JSX.Element {
       <FlatList
         data={filteredShops}
         refreshing={refreshing}
-        onRefresh={handleRefresh}
+        onRefresh={refresh}
         keyExtractor={(item: Shop) => item.id}
         renderItem={({ item }: { item: Shop }) => (
           <View style={typography.listItem}>
@@ -129,7 +104,7 @@ function ShopsScreen(): React.JSX.Element {
                 title: '確認',
                 message: `削除したら戻せません。\n「${item.name}」を削除しますか？`,
                 okLabel: '削除する',
-                onOk: () => handleDelete(item.id),
+                onOk: () => remove(item.id),
               })}
             />
           </View>
