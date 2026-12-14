@@ -28,20 +28,14 @@ function HomeScreen(): React.JSX.Element {
   const [ loading, setLoading ] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const loadShops = async() => {
-    try {
-      const data = await fetchShops();
-      setShops(data);
-    } catch (e) {
-      console.error('fetchShops error:', e);
-    }
-  };
-
-  useEffect(() => {
+  const loadShops = () =>
     fetchShops()
       .then(setShops)
       .catch((e) => console.error('fetchShops error:', e));
-  }, []);
+
+  useEffect(() => {
+    loadShops();
+  }, [shops]);
 
   const handleCreate = async() => {
     const trimmedName = name.trim();
@@ -54,10 +48,10 @@ function HomeScreen(): React.JSX.Element {
 
     try {
       setLoading(true);
-      await createShop(trimmedName);
+      const data = await createShop(trimmedName);
 
       setName('');
-      await loadShops();
+      setShops((prev) => [data, ...prev]);
     } catch (e) {
       console.error('createShop error:', e);
     } finally {
@@ -72,8 +66,7 @@ function HomeScreen(): React.JSX.Element {
       setLoading(true);
 
       const data = await deleteShop(id);
-      console.log('deleted shop:', data);
-      await loadShops();
+      if (data.length > 0) setShops((prev) => prev.filter((shop) => shop.id !== id));
     } catch (e) {
       console.error('deleteShop error:', e);
     } finally {
@@ -106,10 +99,10 @@ function HomeScreen(): React.JSX.Element {
         />
       </View>
 
-      <Text>作品名で絞り込み</Text>
+      <Text>店舗名で絞り込み</Text>
         <View style={styles.form}>
         <TextInput
-          placeholder="作品名"
+          placeholder="店舗名"
           value={keyword}
           onChangeText={setKeyword}
           style={styles.input}
