@@ -22,12 +22,11 @@ function ShopsScreen(): React.JSX.Element {
   const { user } = useAuth();
   const {
     items: shops,
-    setItems: setShops,
+    loading,
     refresh,
     refreshing,
     remove,
-    setLoading,
-    loading,
+    addItem: addShop,
   } = useList(fetchShops, deleteShop);
   const [ name, setName ] = useState('');
   const [ keyword, setKeyword ] = useState('');
@@ -35,7 +34,7 @@ function ShopsScreen(): React.JSX.Element {
 
   const handleCreate = async() => {
     const trimmedName = name.trim();
-    if (!trimmedName ||  loading ) return;
+    if (!trimmedName) return;
 
     if (!user) {
       console.error('ログインしていません');
@@ -43,15 +42,10 @@ function ShopsScreen(): React.JSX.Element {
     }
 
     try {
-      setLoading(true);
-      const data = await createShop(trimmedName);
-
-      setName('');
-      setShops((prev) => [data, ...prev]);
+      const created = await addShop(() => createShop(trimmedName));
+      if(created) setName('');
     } catch (e) {
       console.error('createShop error:', e);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -76,7 +70,7 @@ function ShopsScreen(): React.JSX.Element {
         <Button
           title={loading ? '登録中…' : '登録'}
           onPress={handleCreate}
-          disabled={loading}
+          disabled={loading || refreshing}
         />
       </View>
 

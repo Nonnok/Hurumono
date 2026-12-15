@@ -21,6 +21,22 @@ export function useList<T extends { id: string }>(
     load();
   }, [load]);
 
+  const addItem = async (create: () => Promise<T>): Promise<T | null> => {
+    if (loading || refreshing) return null;
+
+    try {
+      setLoading(true);
+      const item = await create();
+      if (item) setItems((prev) => [item, ...prev]);
+      return item;
+    } catch (e) {
+      console.error('add item error:', e);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const refresh = async () => {
     if (loading) return;
     setRefreshing(true);
@@ -45,5 +61,5 @@ export function useList<T extends { id: string }>(
     }
   };
 
-  return { items, setItems, load, refresh, refreshing, remove, setLoading, loading };
+  return { items, load, loading, refresh, refreshing, remove, addItem };
 };

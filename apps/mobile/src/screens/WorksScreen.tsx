@@ -23,12 +23,11 @@ function WorksScreen(): React.JSX.Element {
   const { user } = useAuth();
   const {
     items: works,
-    setItems: setWorks,
     refresh,
     refreshing,
     remove,
-    setLoading,
     loading,
+    addItem: addWork,
   } = useList(fetchWorks, deleteWork);
   const [ title, setTitle ] = useState('');
   const [ keyword, setKeyword ] = useState('');
@@ -43,15 +42,10 @@ function WorksScreen(): React.JSX.Element {
     }
 
     try {
-      setLoading(true);
-      const data = await createWork({ title: trimmedTitle });
-
-      setTitle('');
-      setWorks((prev) => [data, ...prev]);
+      const created = await addWork(() => createWork({ title: trimmedTitle }));
+      if (created) setTitle('');
     } catch (e) {
       console.error('createWork error:', e);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -76,7 +70,7 @@ function WorksScreen(): React.JSX.Element {
         <Button
           title={loading ? '登録中' : '登録'}
           onPress={handleCreate}
-          disabled={loading}
+          disabled={loading || refreshing}
         />
       </View>
 
