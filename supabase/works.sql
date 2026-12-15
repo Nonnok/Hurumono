@@ -38,3 +38,6 @@ create policy "works_update_own" on public.works
 create policy "works_delete_own" on public.works
   for delete to authenticated
   using (auth.uid() = user_id);
+
+  -- 12/14：出版社（済み）
+alter table public.works add column publisher text null;
