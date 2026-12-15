@@ -43,7 +43,7 @@ function ShopsScreen(): React.JSX.Element {
 
     try {
       const created = await addShop(() => createShop(trimmedName));
-      if(created) setName('');
+      if (created) setName('');
     } catch (e) {
       console.error('createShop error:', e);
     }
